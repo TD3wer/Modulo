@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=4 uid="uid://bls2nwi65cm7k"]
+[gd_scene load_steps=17 format=4 uid="uid://bls2nwi65cm7k"]
 
 [ext_resource type="PackedScene" uid="uid://pbjxdnjwl5ba" path="res://Scenes/Recruta.tscn" id="1_0hol4"]
 [ext_resource type="Texture2D" uid="uid://co5i2vl8n04vv" path="res://Assets/Sprite-0001-Sheet.png" id="1_wtcfe"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://c8gkemsph5ocj" path="res://Assets/Tilesets/BuildableTile.png" id="5_d21ai"]
 [ext_resource type="Script" uid="uid://dxvx8d623ys2o" path="res://Scripts/placement_manager.gd" id="7_rj586"]
 [ext_resource type="PackedScene" uid="uid://c3d4665tuguc0" path="res://Scenes/hud.tscn" id="8_v7gqg"]
+[ext_resource type="FontFile" uid="uid://c4ls55ik8e4rx" path="res://Assets/pixel_operator/PixelOperator8.ttf" id="10_1gnqe"]
 [ext_resource type="PackedScene" uid="uid://cvuajuutl6v47" path="res://Scenes/radio.tscn" id="10_hvaui"]
 [ext_resource type="Texture2D" uid="uid://ddrcc2h730pj6" path="res://Assets/portraits/recruit portrait.png" id="11_2ooml"]
 [ext_resource type="Script" uid="uid://3y3ealpffb0x" path="res://Scripts/screen_shake.gd" id="12_p20hg"]
@@ -97,7 +98,8 @@ tile_set = SubResource("TileSet_epypp")
 script = ExtResource("7_rj586")
 recruta_scene = ExtResource("1_0hol4")
 
-[node name="HUD" parent="." instance=ExtResource("8_v7gqg")]
+[node name="HUD" parent="." node_paths=PackedStringArray("radio") instance=ExtResource("8_v7gqg")]
+radio = NodePath("../Radio")
 
 [node name="Radio" parent="." node_paths=PackedStringArray("placement_manager", "wave_spawner") instance=ExtResource("10_hvaui")]
 intro_lines = "Recruta: [wave amp=11]Comandante! Que bom te ver de volta depois de todo aquele rolo.[/wave]
@@ -125,6 +127,7 @@ tower_scenes = Array[PackedScene]([ExtResource("1_0hol4"), ExtResource("1_0hol4"
 tower_portraits = Array[Texture2D]([ExtResource("11_2ooml"), ExtResource("11_2ooml")])
 placement_manager = NodePath("../PlacementManager")
 wave_spawner = NodePath("../WaveSpawner")
+cost_font = ExtResource("10_1gnqe")
 
 [node name="ScreenShake" type="Node" parent="."]
 script = ExtResource("12_p20hg")
