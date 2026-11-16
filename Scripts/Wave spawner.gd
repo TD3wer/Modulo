@@ -17,6 +17,9 @@ extends Node
 
 signal wave_finished
 
+## Vira true quando o timer da fase zera: dali em diante o spawner não solta mais ninguém.
+var _stopped: bool = false
+
 @onready var path: Path2D = get_node(enemy_path)
 
 
@@ -27,6 +30,7 @@ func _ready() -> void:
 ## Chama isso de fora (ex: quando a fala de intro do rádio terminar) pra
 ## começar a soltar inimigos e contar o tempo da fase.
 func start() -> void:
+	Game.time_up.connect(_on_time_up, CONNECT_ONE_SHOT)
 	Game.start_stage_timer()
 	_run_wave_script(wave_script)
 
@@ -35,6 +39,8 @@ func _run_wave_script(script: String) -> void:
 	var commands: PackedStringArray = script.strip_edges().replace("\n", " ").split(" ", false)
 
 	for command in commands:
+		if _stopped:
+			break
 		await _run_command(command)
 
 	wave_finished.emit()
@@ -57,9 +63,16 @@ func _run_command(command: String) -> void:
 	var interval: float = float(rest[1]) if rest.size() > 1 else 1.0
 
 	for i in range(count):
+		if _stopped:
+			return
 		_spawn_enemy(enemy_index)
 		if i < count - 1:
 			await get_tree().create_timer(interval, false).timeout
+
+
+## O timer da fase zerou: corta o resto da wave em silêncio (sem warning nem erro).
+func _on_time_up() -> void:
+	_stopped = true
 
 
 func _spawn_enemy(enemy_index: int) -> void:
