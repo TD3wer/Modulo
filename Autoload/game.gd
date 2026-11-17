@@ -4,6 +4,8 @@ signal life_changed(new_life: int)
 signal game_over
 signal time_changed(remaining: float)
 signal time_up
+## Fim REAL da fase: o timer zerou (spawn parou) e não sobrou nenhum inimigo vivo.
+signal stage_finished
 signal screen_shake(duration: float, strength: float)
 signal morale_changed(new_morale: int)
 
@@ -25,6 +27,7 @@ var morale: int = 0
 var free_tower_available: bool = true
 
 var _timer_running: bool = false
+var _waiting_for_clear: bool = false  # timer zerou; esperando o último inimigo morrer/vazar
 var _cursor_normal_scaled: Texture2D
 var _cursor_grab_scaled: Texture2D
 
@@ -36,6 +39,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _waiting_for_clear:
+		_check_stage_clear()
+
 	if not _timer_running:
 		return
 
@@ -45,6 +51,23 @@ func _process(delta: float) -> void:
 	if time_remaining <= 0.0:
 		_timer_running = false
 		time_up.emit()
+		_waiting_for_clear = true
+
+
+## Depois do time_up: quando não restar inimigo vivo, a fase acabou de verdade.
+## Se o jogador já perdeu (game over), não emite nada.
+func _check_stage_clear() -> void:
+	if life <= 0:
+		_waiting_for_clear = false
+		return
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not enemy.get("is_dead"):
+			return
+
+	_waiting_for_clear = false
+	print("[Game] stage_finished")  # TEMP (teste da fatia 2): apagar quando a fase tiver destino real
+	stage_finished.emit()
 
 
 func _input(event: InputEvent) -> void:
@@ -96,6 +119,7 @@ func reset() -> void:
 
 ## Chamado no começo de cada fase: moral zerada e a primeira torre volta a ser grátis.
 func begin_stage() -> void:
+	_waiting_for_clear = false
 	morale = 0
 	free_tower_available = true
 	morale_changed.emit(morale)
