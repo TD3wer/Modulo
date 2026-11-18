@@ -16,8 +16,9 @@ signal morale_changed(new_morale: int)
 @export var cursor_scale: int = 4  # multiplicador de tamanho (nearest-neighbor, sem borrar)
 ## Pra onde o game over leva (arraste MainMenu.tscn aqui, no Game.tscn).
 @export var main_menu_scene: PackedScene
-## Segundos entre o game over e a volta ao menu (dá tempo de ver o "GAME OVER" do HUD).
-@export var game_over_delay: float = 3.0
+## Tremida de tela no game over (maior que a de um inimigo que vaza). A volta ao menu espera ela acabar.
+@export var game_over_shake_duration: float = 0.6
+@export var game_over_shake_strength: float = 6.0
 
 const MAX_LIFE: int = 5
 const STAGE_DURATION: float = 180.0  # 3 minutos
@@ -78,19 +79,21 @@ func _check_stage_clear() -> void:
 	stage_finished.emit()
 
 
-## Game over: espera um pouco (o HUD mostra "GAME OVER"), zera a campanha e volta pro menu.
+## Game over: tremida grande, espera ela acabar, zera a campanha e volta pro menu.
 func _on_game_over() -> void:
 	if _game_over_handled:
 		return
 	_game_over_handled = true
 
-	await get_tree().create_timer(game_over_delay).timeout
-	reset()
+	# Emite direto (não por shake_screen) porque, a partir daqui, shake_screen é ignorado.
+	screen_shake.emit(game_over_shake_duration, game_over_shake_strength)
+	await get_tree().create_timer(game_over_shake_duration).timeout
 
 	if main_menu_scene == null:
 		push_warning("Game: 'Main Menu Scene' não configurado no Inspector (Game.tscn).")
 		return
 
+	reset()
 	get_tree().change_scene_to_packed(main_menu_scene)
 
 
@@ -126,6 +129,9 @@ func stop_stage_timer() -> void:
 
 
 func take_life(amount: int = 1) -> void:
+	if _game_over_handled:
+		return  # game over já começou: ninguém mais tira vida nem reemite game_over
+
 	life = max(life - amount, 0)
 	life_changed.emit(life)
 
@@ -179,4 +185,6 @@ func spend_for_tower(cost: int) -> bool:
 
 
 func shake_screen(duration: float = 0.25, strength: float = 3.0) -> void:
+	if _game_over_handled:
+		return  # durante o game over só vale a tremida grande
 	screen_shake.emit(duration, strength)
