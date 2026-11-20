@@ -1,7 +1,8 @@
-[gd_scene load_steps=11 format=3 uid="uid://do6a2kr3jxb8m"]
+[gd_scene load_steps=18 format=3 uid="uid://do6a2kr3jxb8m"]
 
 [ext_resource type="Script" uid="uid://bu7nkgm6e0eqi" path="res://Scripts/enemy.gd" id="1_6bs3c"]
 [ext_resource type="Texture2D" uid="uid://do4h4q6487mlx" path="res://Assets/Towers&Enemies/EnemyWalk-Sheet.png" id="2_wovta"]
+[ext_resource type="Texture2D" uid="uid://bajhme05x6225" path="res://Assets/Towers&Enemies/sidegunmen-Sheet.png" id="3_hj2ka"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xeo28"]
 atlas = ExtResource("2_wovta")
@@ -25,6 +26,30 @@ region = Rect2(32, 0, 8, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uoxpr"]
 atlas = ExtResource("2_wovta")
+region = Rect2(40, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side0"]
+atlas = ExtResource("3_hj2ka")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side1"]
+atlas = ExtResource("3_hj2ka")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side2"]
+atlas = ExtResource("3_hj2ka")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side3"]
+atlas = ExtResource("3_hj2ka")
+region = Rect2(24, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side4"]
+atlas = ExtResource("3_hj2ka")
+region = Rect2(32, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side5"]
+atlas = ExtResource("3_hj2ka")
 region = Rect2(40, 0, 8, 8)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4v6dm"]
@@ -51,6 +76,29 @@ animations = [{
 "loop": true,
 "name": &"walk",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side5")
+}],
+"loop": true,
+"name": &"walk_side",
+"speed": 8.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_2r3mv"]
@@ -58,8 +106,8 @@ radius = 3.0
 
 [node name="Enemy" type="Node2D"]
 script = ExtResource("1_6bs3c")
-speed = 20.0
-max_health = 1
+speed = 9.0
+max_health = 2
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_4v6dm")

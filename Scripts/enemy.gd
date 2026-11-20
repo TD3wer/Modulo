@@ -11,6 +11,11 @@ var health: int
 var path_follow: PathFollow2D
 var is_dead: bool = false
 
+# Animação de andar: "walk" = de cima pra baixo; "walk_side" (opcional) = da esquerda pra direita,
+# espelhada quando ele anda pra esquerda. Sem "walk_side" na cena, usa sempre "walk".
+var _last_position: Vector2
+var _current_anim: StringName = &"walk"
+
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
 
@@ -20,6 +25,7 @@ func _ready() -> void:
 	path_follow = get_parent() as PathFollow2D
 	add_to_group("enemies")
 	anim.play("walk")
+	_last_position = global_position
 
 
 func _physics_process(delta: float) -> void:
@@ -27,10 +33,30 @@ func _physics_process(delta: float) -> void:
 		return
 
 	path_follow.progress += speed * delta
+	_update_walk_animation()
 
 	# Chegou no fim do caminho (ainda sem sistema de "vida do jogador", só remove por enquanto)
 	if path_follow.progress_ratio >= 1.0:
 		_reach_end()
+
+
+## Escolhe a animação pela direção em que ele andou neste frame.
+func _update_walk_animation() -> void:
+	var movement: Vector2 = global_position - _last_position
+	_last_position = global_position
+	if movement.length_squared() < 0.0001:
+		return
+
+	var wanted: StringName = &"walk"
+	var flip: bool = false
+	if absf(movement.x) > absf(movement.y) and anim.sprite_frames and anim.sprite_frames.has_animation(&"walk_side"):
+		wanted = &"walk_side"
+		flip = movement.x < 0.0
+
+	anim.flip_h = flip
+	if wanted != _current_anim:
+		_current_anim = wanted
+		anim.play(wanted)
 
 
 func take_damage(amount: int) -> void:
