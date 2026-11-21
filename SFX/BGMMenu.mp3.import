@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/BGMMenu.mp3-1d3c9b1fe50f097a1706e1acd4750de7.
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0
