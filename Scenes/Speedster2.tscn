@@ -1,8 +1,9 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" uid="uid://bu7nkgm6e0eqi" path="res://Scripts/enemy.gd" id="1_enemy"]
 [ext_resource type="Texture2D" uid="uid://b22d6dhod476l" path="res://Assets/Towers&Enemies/Speedster2-Sheet.png" id="2_down"]
 [ext_resource type="Texture2D" uid="uid://b8qgf4des0oq5" path="res://Assets/Towers&Enemies/SideSpeedster2-Sheet.png" id="3_side"]
+[ext_resource type="AudioStreamWAV" uid="uid://q6rnlj2w1ty" path="res://SFX/Hurt.wav" id="4_hurt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_down0"]
 atlas = ExtResource("2_down")
@@ -94,6 +95,8 @@ radius = 3.0
 script = ExtResource("1_enemy")
 speed = 30.0
 max_health = 1
+morale_reward = 3
+hurt_sounds = Array[AudioStream]([ExtResource("4_hurt")])
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_speedster2")

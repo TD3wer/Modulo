@@ -1,8 +1,9 @@
-[gd_scene load_steps=18 format=3 uid="uid://do6a2kr3jxb8m"]
+[gd_scene load_steps=19 format=3 uid="uid://do6a2kr3jxb8m"]
 
 [ext_resource type="Script" uid="uid://bu7nkgm6e0eqi" path="res://Scripts/enemy.gd" id="1_6bs3c"]
 [ext_resource type="Texture2D" uid="uid://do4h4q6487mlx" path="res://Assets/Towers&Enemies/EnemyWalk-Sheet.png" id="2_wovta"]
 [ext_resource type="Texture2D" uid="uid://bajhme05x6225" path="res://Assets/Towers&Enemies/sidegunmen-Sheet.png" id="3_hj2ka"]
+[ext_resource type="AudioStreamWAV" uid="uid://q6rnlj2w1ty" path="res://SFX/Hurt.wav" id="4_hurt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xeo28"]
 atlas = ExtResource("2_wovta")
@@ -108,6 +109,8 @@ radius = 3.0
 script = ExtResource("1_6bs3c")
 speed = 9.0
 max_health = 2
+morale_reward = 2
+hurt_sounds = Array[AudioStream]([ExtResource("4_hurt")])
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_4v6dm")
