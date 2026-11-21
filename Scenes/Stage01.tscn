@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=4 uid="uid://bls2nwi65cm7k"]
+[gd_scene load_steps=21 format=4 uid="uid://bls2nwi65cm7k"]
 
 [ext_resource type="PackedScene" uid="uid://pbjxdnjwl5ba" path="res://Scenes/Recruta.tscn" id="1_0hol4"]
 [ext_resource type="Texture2D" uid="uid://co5i2vl8n04vv" path="res://Assets/Sprite-0001-Sheet.png" id="1_wtcfe"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Speedster2.tscn" id="13_spr2"]
 [ext_resource type="PackedScene" path="res://Scenes/Shield.tscn" id="14_shld"]
 [ext_resource type="PackedScene" path="res://Scenes/Speedster.tscn" id="15_spds"]
+[ext_resource type="AudioStreamMP3" uid="uid://vjs51k2x0x3x" path="res://SFX/BGMStage1.mp3" id="16_music"]
 
 [sub_resource type="Curve2D" id="Curve2D_epypp"]
 _data = {
@@ -84,7 +85,7 @@ curve = SubResource("Curve2D_epypp")
 script = ExtResource("2_0e48y")
 enemy_scenes = Array[PackedScene]([ExtResource("3_epypp"), ExtResource("13_spr2"), ExtResource("14_shld"), ExtResource("15_spds")])
 enemy_path = NodePath("../Path2D")
-wave_script = "1x5s1 w8 1x2s1 w3 1x22s3 1x5s1 w8 1x2s1 w3 1x22s3 1x5s1 w8 1x2s1 w3 1x22s3"
+wave_script = "1x4s4 w8 1x5s3 w8 2x2s4 w6 1x4s3 w4 2x2s3 w8 1x5s3 w5 2x3s2 w8 3x1s1 w6 1x5s3 w5 2x3s2 w6 1x3s3 w10 4x1s1 w6 1x4s3 w4 2x2s3"
 
 [node name="BuildableLayer" type="TileMapLayer" parent="."]
 self_modulate = Color(1, 1, 1, 0.2)
@@ -134,3 +135,9 @@ cost_font = ExtResource("10_1gnqe")
 
 [node name="ScreenShake" type="Node" parent="."]
 script = ExtResource("12_p20hg")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("16_music")
+autoplay = true
+
