@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Game="*res://Autoload/Game.tscn"
 Family="*res://Autoload/family_state.gd"
+Music="*res://Autoload/music.gd"
 
 [display]
 

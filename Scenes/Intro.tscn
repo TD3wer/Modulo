@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://u0tb37tlp175"]
+[gd_scene load_steps=17 format=3 uid="uid://u0tb37tlp175"]
 
 [ext_resource type="Script" uid="uid://ge1qxdmhyjdn" path="res://Scripts/intro.gd" id="1_jw2oo"]
 [ext_resource type="PackedScene" uid="uid://hnsh6k51bbav" path="res://Scenes/1_cutscene.tscn" id="2_5dcil"]
@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://6fy4qiwv8yxr" path="res://Assets/portraits/MaleOption.png" id="8_o6jpy"]
 [ext_resource type="Texture2D" uid="uid://db1w1kxs1vdpn" path="res://Assets/portraits/FemaleOptionHover.png" id="9_yptci"]
 [ext_resource type="Texture2D" uid="uid://bdviqwlhuryl8" path="res://Assets/portraits/FemaleOption.png" id="10_qs2gn"]
+[ext_resource type="AudioStreamMP3" uid="uid://8gaa86emurxm" path="res://SFX/BGMMenu.mp3" id="11_music"]
+[ext_resource type="Script" path="res://Scripts/music_trigger.gd" id="12_mt"]
 
 [sub_resource type="Theme" id="Theme_et2pu"]
 default_font = ExtResource("3_iffca")
@@ -170,3 +172,7 @@ typing_sound = ExtResource("5_iffca")
 
 [node name="TypeAudio" type="AudioStreamPlayer" parent="DatePhase/TypewriterLabel"]
 volume_db = 24.0
+
+[node name="MusicTrigger" type="Node" parent="."]
+script = ExtResource("12_mt")
+music = ExtResource("11_music")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=4 uid="uid://hnsh6k51bbav"]
+[gd_scene load_steps=10 format=4 uid="uid://hnsh6k51bbav"]
 
 [ext_resource type="Script" uid="uid://bxu71ptkf5hn2" path="res://Scripts/Cutscene controller.gd" id="1_7vqed"]
 [ext_resource type="PackedScene" uid="uid://kticli83u6xj" path="res://Scenes/dialogue_box.tscn" id="1_bdho6"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://co5i2vl8n04vv" path="res://Assets/Sprite-0001-Sheet.png" id="2_gn7my"]
 [ext_resource type="PackedScene" uid="uid://cehubnooxxpyw" path="res://Scenes/Ancora.tscn" id="3_7vqed"]
 [ext_resource type="AudioStreamMP3" uid="uid://cqloyrkmo14vu" path="res://SFX/BGMCutscene1.mp3" id="4_music"]
+[ext_resource type="Script" path="res://Scripts/music_trigger.gd" id="5_mt"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y5hqx"]
 texture = ExtResource("2_gn7my")
@@ -101,7 +102,7 @@ position = Vector2(87, 90)
 
 [editable path="Ancora"]
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_music")
-autoplay = true
+[node name="MusicTrigger" type="Node" parent="."]
+script = ExtResource("5_mt")
+music = ExtResource("4_music")
 
