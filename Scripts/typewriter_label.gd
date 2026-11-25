@@ -3,11 +3,6 @@ extends RichTextLabel
 signal typing_finished
 
 @export var seconds_per_character: float = 0.28
-@export var typing_sound: AudioStream
-@export var pitch_min: float = 0.9
-@export var pitch_max: float = 1.1
-
-@onready var _audio: AudioStreamPlayer = $TypeAudio
 
 var _tween: Tween
 
@@ -47,11 +42,8 @@ func skip_to_end() -> void:
 func _on_progress(ratio: float) -> void:
 	var previous_visible: int = get_visible_characters()
 	visible_ratio = ratio
-	# só toca o som quando uma letra NOVA realmente apareceu (não a cada frame)
-	if get_visible_characters() > previous_visible and typing_sound:
-		_audio.stream = typing_sound
-		_audio.pitch_scale = randf_range(pitch_min, pitch_max)
-		_audio.play()
+	# o autoload TypeSound toca a batida só quando uma letra NOVA apareceu
+	TypeSound.on_reveal(self, previous_visible)
 
 
 func _on_typing_finished() -> void:

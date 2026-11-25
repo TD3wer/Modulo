@@ -67,7 +67,12 @@ func _start_typewriter(line_text: String) -> void:
 	text_node.visible_ratio = 0.0
 	var duration: float = line_text.length() * seconds_per_character
 	_typewriter_tween = create_tween()
-	_typewriter_tween.tween_property(text_node, "visible_ratio", 1.0, duration)
+	_typewriter_tween.tween_method(_on_typewriter_progress, 0.0, 1.0, duration)
+# Mostra as letras aos poucos e deixa o autoload TypeSound tocar a batida de cada letra nova.
+func _on_typewriter_progress(ratio: float) -> void:
+	var previous_visible: int = text_node.get_visible_characters()
+	text_node.visible_ratio = ratio
+	TypeSound.on_reveal(text_node, previous_visible)
 func _complete_typewriter() -> void:
 	if _typewriter_tween != null:
 		_typewriter_tween.kill()
