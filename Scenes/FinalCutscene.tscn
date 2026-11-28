@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://bhrq1jtv84t5s"]
 
-[ext_resource type="Script" uid="uid://crht37e8ip0x7" path="res://Scripts/final_cutscene.gd" id="1_final"]
+[ext_resource type="Script" path="res://Scripts/final_cutscene.gd" id="1_final"]
 [ext_resource type="PackedScene" uid="uid://kticli83u6xj" path="res://Scenes/dialogue_box.tscn" id="2_dlg"]
 
 [node name="FinalCutscene" type="Node2D"]
