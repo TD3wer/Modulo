@@ -7,3 +7,9 @@
 script = ExtResource("1_final")
 
 [node name="DialogueBox" parent="." instance=ExtResource("2_dlg")]
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 2.0
+offset_top = 140.0
+offset_right = 318.0
+offset_bottom = 179.0
