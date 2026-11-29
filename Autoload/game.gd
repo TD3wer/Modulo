@@ -22,7 +22,9 @@ signal morale_changed(new_morale: int)
 ## Pra onde a fase vai quando termina de verdade (arraste FinalCutscene.tscn aqui, no Game.tscn).
 @export var final_cutscene_scene: PackedScene
 ## Segundos entre o fim da fase (último inimigo) e a troca pra cena final.
-@export var stage_end_delay: float = 1.5
+## Deixe um pouco MAIOR que a duração de CLOSE_STEPS no eye_blink.gd (~3,35 s),
+## pra a tela já estar preta quando a cena trocar.
+@export var stage_end_delay: float = 3.6
 
 const MAX_LIFE: int = 5
 const STAGE_DURATION: float = 180.0  # 3 minutos
