@@ -125,11 +125,26 @@ func _on_area_exited(area: Area2D) -> void:
 	enemies_in_range.erase(enemy)
 
 
+## Alvo = o inimigo mais ADIANTADO no caminho (maior progress) dentro do alcance.
+## É reavaliado a cada chamada (a cada tiro), então se um inimigo mais adiantado
+## entra no alcance, o próximo tiro já vai nele. O FireTimer não é mexido aqui:
+## trocar de alvo não reseta o ritmo de tiro.
 func _get_target() -> Node2D:
 	enemies_in_range = enemies_in_range.filter(func(e): return is_instance_valid(e))
-	if enemies_in_range.is_empty():
-		return null
-	return enemies_in_range[0]
+
+	var best: Node2D = null
+	var best_progress: float = -1.0
+	for enemy in enemies_in_range:
+		if enemy.get("is_dead"):
+			continue
+		var follow = enemy.get("path_follow")
+		if not is_instance_valid(follow):
+			continue
+		var progress: float = follow.progress
+		if progress > best_progress:
+			best_progress = progress
+			best = enemy
+	return best
 
 
 func _on_fire_timer_timeout() -> void:
