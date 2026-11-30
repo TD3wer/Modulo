@@ -13,6 +13,7 @@ var _player: AudioStreamPlayer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # a pausa do Rádio não corta a música
 	_player = AudioStreamPlayer.new()
+	_player.bus = &"Music"  # barramento criado pelo autoload AudioSettings
 	_player.volume_db = VOLUME_DB
 	add_child(_player)
 	_player.finished.connect(_on_finished)

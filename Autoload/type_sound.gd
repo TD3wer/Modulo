@@ -54,6 +54,11 @@ func on_reveal(label: RichTextLabel, previous_visible: int) -> void:
 		_strike(any_word_end)
 
 
+## Toca uma batida de teste (o painel de Som usa isso pra você ouvir o nível dos efeitos).
+func preview() -> void:
+	_strike(false)
+
+
 func _is_blank(character: String) -> bool:
 	return character.strip_edges().is_empty()
 
