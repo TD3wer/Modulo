@@ -13,7 +13,7 @@ const FONT_PATH: String = "res://Assets/pixel_operator/PixelOperator8.ttf"
 ## É aqui que se deixa "tudo num nível parão": música mais baixa que efeitos, por exemplo.
 const BASE_DB: Dictionary = {
 	&"Master": 0.0,
-	&"Music": 0.0,
+	&"Music": -10.0,  # as 3 músicas vêm masterizadas a -9 a -11 LUFS (altas demais pra um jogo)
 	&"SFX": 0.0,
 }
 
@@ -107,7 +107,7 @@ func open_panel() -> void:
 	get_tree().root.add_child(_panel)
 
 	var root := Control.new()
-	root.theme = _make_theme()
+	root.theme = make_theme()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP  # engole o mouse: nada atrás do painel é clicável
 	_panel.add_child(root)
@@ -159,6 +159,10 @@ func close_panel() -> void:
 	_panel = null
 
 
+func is_panel_open() -> bool:
+	return _panel != null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _panel != null and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -191,8 +195,9 @@ func _add_row(column: VBoxContainer, text: String, bus: StringName) -> HSlider:
 	return slider
 
 
-## Tema pixel do painel: fonte do jogo e slider fininho (o padrão do Godot é grande demais num canvas 320x180).
-func _make_theme() -> Theme:
+## Tema pixel dos painéis: fonte do jogo e slider fininho (o padrão do Godot é grande demais num canvas 320x180).
+## Também usado pelo menu de pausa (pause_button.gd).
+func make_theme() -> Theme:
 	var theme := Theme.new()
 	var font: Font = load(FONT_PATH)
 	if font != null:

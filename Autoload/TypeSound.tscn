@@ -10,3 +10,4 @@
 script = ExtResource("1_ts")
 strike_sounds = Array[AudioStream]([ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3")])
 last_strike_sound = ExtResource("5_s4")
+volume_db = 15.0
