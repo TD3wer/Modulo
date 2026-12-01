@@ -27,6 +27,14 @@ signal line_shown(index: int, line_text: String)
 signal dialogue_finished
 func _ready() -> void:
 	text_node.bbcode_enabled = true
+	_add_input_prompt()
+## Ícone de "aperte Enter" no canto de baixo à direita da caixa (placeholder: bloco branco;
+## o sprite real vem de res://Assets/Prompts/enter.png, ver input_prompt.gd).
+func _add_input_prompt() -> void:
+	var prompt := InputPrompt.new()
+	prompt.icon_name = "enter"
+	$NinePatchRect.add_child(prompt)
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
 ## Chama isso de fora (depois de conectar os signals) pra começar o diálogo.
 ## Não chamamos show_line() direto no _ready() porque _ready() dos filhos
 ## roda ANTES do _ready() do pai — se a primeira linha aparecesse sozinha
