@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=4 uid="uid://bls2nwi65cm7k"]
+[gd_scene load_steps=24 format=4 uid="uid://bls2nwi65cm7k"]
 
 [ext_resource type="PackedScene" uid="uid://pbjxdnjwl5ba" path="res://Scenes/Recruta.tscn" id="1_0hol4"]
 [ext_resource type="Texture2D" uid="uid://co5i2vl8n04vv" path="res://Assets/Sprite-0001-Sheet.png" id="1_wtcfe"]
@@ -17,6 +17,7 @@
 [ext_resource type="AudioStreamMP3" uid="uid://vjs51k2x0x3x" path="res://SFX/BGMStage1.mp3" id="16_music"]
 [ext_resource type="Script" path="res://Scripts/music_trigger.gd" id="17_mt"]
 [ext_resource type="Script" uid="uid://8qx6vu76h7p8" path="res://Scripts/eye_blink.gd" id="18_eyeb"]
+[ext_resource type="Script" path="res://Scripts/pause_button.gd" id="19_pause"]
 
 [sub_resource type="Curve2D" id="Curve2D_epypp"]
 _data = {
@@ -144,4 +145,7 @@ music = ExtResource("16_music")
 
 [node name="EyeBlink" type="CanvasLayer" parent="."]
 script = ExtResource("18_eyeb")
+
+[node name="PauseButton" type="CanvasLayer" parent="."]
+script = ExtResource("19_pause")
 
