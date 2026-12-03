@@ -33,7 +33,7 @@ texture_region_size = Vector2i(8, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cover"]
 resource_name = "Cobertura (+16)"
-texture = ExtResource("20_phold")
+texture = ExtResource("5_d21ai")
 texture_region_size = Vector2i(8, 8)
 0:0/0 = 0
 0:0/0/custom_data_0 = 16

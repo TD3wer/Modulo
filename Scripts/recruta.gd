@@ -280,7 +280,7 @@ func _draw() -> void:
 	if shape is CircleShape2D:
 		var radius: float = (shape as CircleShape2D).radius
 		var manager := _get_placement_manager()
-		if manager != null and manager.has_los_layer():
+		if manager != null and manager.has_los_layer() and not ignores_los():
 			# alcance cortado pelas paredes: o polígono para na parede e a parede fica vermelha
 			var result: Dictionary = manager.los_range(global_position + range_shape.position, radius)
 			var polygon := PackedVector2Array()
@@ -324,7 +324,14 @@ func _get_placement_manager() -> Node:
 	return _placement_manager
 
 
+## Torre em tile de cobertura (+alcance) enxerga por cima das paredes: ignora o bloqueio de LOS.
+func ignores_los() -> bool:
+	return range_bonus > 0
+
+
 func _has_line_of_sight(enemy: Node2D) -> bool:
+	if ignores_los():
+		return true
 	var manager := _get_placement_manager()
 	return manager == null or manager.has_line_of_sight(global_position, enemy.global_position)
 
