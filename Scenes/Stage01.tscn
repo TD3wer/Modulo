@@ -1,10 +1,11 @@
-[gd_scene load_steps=24 format=4 uid="uid://bls2nwi65cm7k"]
+[gd_scene load_steps=28 format=4 uid="uid://bls2nwi65cm7k"]
 
 [ext_resource type="PackedScene" uid="uid://pbjxdnjwl5ba" path="res://Scenes/Recruta.tscn" id="1_0hol4"]
 [ext_resource type="Texture2D" uid="uid://co5i2vl8n04vv" path="res://Assets/Sprite-0001-Sheet.png" id="1_wtcfe"]
 [ext_resource type="Script" uid="uid://dga8x7b18b2yw" path="res://Scripts/Wave spawner.gd" id="2_0e48y"]
 [ext_resource type="PackedScene" uid="uid://do6a2kr3jxb8m" path="res://Scenes/Enemy.tscn" id="3_epypp"]
 [ext_resource type="Texture2D" uid="uid://c8gkemsph5ocj" path="res://Assets/Tilesets/BuildableTile.png" id="5_d21ai"]
+[ext_resource type="Texture2D" uid="uid://5xl0xgn415sf" path="res://Assets/UI/Placeholder.png" id="20_phold"]
 [ext_resource type="Script" uid="uid://dxvx8d623ys2o" path="res://Scripts/placement_manager.gd" id="7_rj586"]
 [ext_resource type="PackedScene" uid="uid://c3d4665tuguc0" path="res://Scenes/hud.tscn" id="8_v7gqg"]
 [ext_resource type="FontFile" uid="uid://c4ls55ik8e4rx" path="res://Assets/pixel_operator/PixelOperator8.ttf" id="10_1gnqe"]
@@ -30,11 +31,29 @@ texture = ExtResource("5_d21ai")
 texture_region_size = Vector2i(8, 8)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cover"]
+resource_name = "Cobertura (+16)"
+texture = ExtResource("20_phold")
+texture_region_size = Vector2i(8, 8)
+0:0/0 = 0
+0:0/0/custom_data_0 = 16
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_los"]
+resource_name = "Bloqueio LOS"
+texture = ExtResource("20_phold")
+texture_region_size = Vector2i(8, 8)
+0:0/0 = 0
+
 [sub_resource type="TileSet" id="TileSet_ir8iy"]
 custom_data_layer_0/name = "range_bonus"
 custom_data_layer_0/type = 2
 tile_size = Vector2i(8, 8)
 sources/0 = SubResource("TileSetAtlasSource_4d7sh")
+sources/1 = SubResource("TileSetAtlasSource_cover")
+
+[sub_resource type="TileSet" id="TileSet_los"]
+tile_size = Vector2i(8, 8)
+sources/0 = SubResource("TileSetAtlasSource_los")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_kdubu"]
 texture = ExtResource("1_wtcfe")
@@ -104,6 +123,10 @@ self_modulate = Color(1, 1, 1, 0.2)
 z_index = -28
 tile_map_data = PackedByteArray("AAARAAYAAAAAAAAAAAAWAAgAAAAAAAAAAAAWAAkAAAAAAAAAAAAWAAoAAAAAAAAAAAAXAAoAAAAAAAAAAAAXAAgAAAAAAAAAAAAYAAsAAAAAAAAAAAAYAAcAAAAAAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAAAAAAAAAAYAAUAAAAAAAAAAAAXAAQAAAAAAAAAAAAWAAQAAAAAAAAAAAAWAAMAAAAAAAAAAAAXAAMAAAAAAAAAAAAYAAMAAAAAAAAAAAARAAcAAAAAAAAAAAARAAQAAAAAAAAAAAARAAMAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_ir8iy")
+
+[node name="LOSLayer" type="TileMapLayer" parent="."]
+z_index = -31
+tile_set = SubResource("TileSet_los")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="."]
 z_index = -30
