@@ -26,6 +26,12 @@ func _ready() -> void:
 		tween.tween_property(self, "modulate:a", 1.0, 0.6)
 
 
+## Devolve o ícone <name>.png da pasta de prompts, ou null se esse arquivo não existir.
+static func find_icon(icon: String) -> Texture2D:
+	var path: String = FOLDER + icon + ".png"
+	return load(path) if ResourceLoader.exists(path) else null
+
+
 ## Devolve o ícone <name>.png da pasta de prompts, ou um bloco branco do tamanho dado.
 static func load_icon(icon: String, placeholder_size: Vector2i) -> Texture2D:
 	var path: String = FOLDER + icon + ".png"

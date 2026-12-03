@@ -17,7 +17,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # precisa funcionar com a árvore pausada
 
 	_button = TextureButton.new()
-	_button.texture_normal = InputPrompt.load_icon("pause", Vector2i(10, 10))
+	# pause.png = normal; pause_hover.png = com o mouse em cima. Se só um dos dois existir, ele vale pros dois.
+	var normal: Texture2D = InputPrompt.find_icon("pause")
+	var hover: Texture2D = InputPrompt.find_icon("pause_hover")
+	if normal == null:
+		normal = hover if hover != null else InputPrompt.load_icon("pause", Vector2i(10, 10))
+	if hover == null:
+		hover = normal
+	_button.texture_normal = normal
+	_button.texture_hover = hover
 	_button.focus_mode = Control.FOCUS_NONE
 	_button.pressed.connect(_pause)
 	add_child(_button)
