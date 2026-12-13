@@ -24,3 +24,11 @@ offset_top = 2.0
 offset_right = 182.0
 offset_bottom = 25.0
 theme = SubResource("Theme_fccik")
+
+[node name="MoraleLabel" type="Label" parent="."]
+visible = false
+offset_left = 221.0
+offset_top = 122.0
+offset_right = 299.0
+offset_bottom = 132.0
+theme = SubResource("Theme_fccik")

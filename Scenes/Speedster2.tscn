@@ -1,0 +1,110 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" uid="uid://bu7nkgm6e0eqi" path="res://Scripts/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://b22d6dhod476l" path="res://Assets/Towers&Enemies/Speedster2-Sheet.png" id="2_down"]
+[ext_resource type="Texture2D" uid="uid://b8qgf4des0oq5" path="res://Assets/Towers&Enemies/SideSpeedster2-Sheet.png" id="3_side"]
+[ext_resource type="AudioStreamWAV" uid="uid://q6rnlj2w1ty" path="res://SFX/Hurt.wav" id="4_hurt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down0"]
+atlas = ExtResource("2_down")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down1"]
+atlas = ExtResource("2_down")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down2"]
+atlas = ExtResource("2_down")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down3"]
+atlas = ExtResource("2_down")
+region = Rect2(24, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side0"]
+atlas = ExtResource("3_side")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side1"]
+atlas = ExtResource("3_side")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side2"]
+atlas = ExtResource("3_side")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side3"]
+atlas = ExtResource("3_side")
+region = Rect2(24, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side4"]
+atlas = ExtResource("3_side")
+region = Rect2(32, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_side5"]
+atlas = ExtResource("3_side")
+region = Rect2(40, 0, 8, 8)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_speedster2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_side5")
+}],
+"loop": true,
+"name": &"walk_side",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
+radius = 3.0
+
+[node name="Speedster2" type="Node2D"]
+script = ExtResource("1_enemy")
+speed = 30.0
+max_health = 1
+morale_reward = 3
+hurt_sounds = Array[AudioStream]([ExtResource("4_hurt")])
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_speedster2")
+animation = &"walk"
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 3
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_hitbox")

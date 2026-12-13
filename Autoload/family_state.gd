@@ -17,6 +17,7 @@ func _ready() -> void:
 	# precisa saber que Family existe. Isso é o que deixa dar reset,
 	# remover, ou até substituir esse autoload sem tocar no Game.
 	Game.life_changed.connect(_on_life_changed)
+	Game.game_reset.connect(reset)  # campanha nova (Jogar no menu ou game over): volta ao afeto cheio
 
 
 func _on_life_changed(_new_life: int) -> void:

@@ -1,0 +1,76 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" uid="uid://bu7nkgm6e0eqi" path="res://Scripts/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://b50vvl78ycidh" path="res://Assets/Towers&Enemies/Speedster-Sheet.png" id="2_down"]
+[ext_resource type="AudioStreamWAV" uid="uid://bas6lm0htfyj5" path="res://SFX/Hurt2.wav" id="4_hurt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down0"]
+atlas = ExtResource("2_down")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down1"]
+atlas = ExtResource("2_down")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down2"]
+atlas = ExtResource("2_down")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down3"]
+atlas = ExtResource("2_down")
+region = Rect2(24, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down4"]
+atlas = ExtResource("2_down")
+region = Rect2(32, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down5"]
+atlas = ExtResource("2_down")
+region = Rect2(40, 0, 8, 8)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_speedster"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down5")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
+radius = 3.0
+
+[node name="Speedster" type="Node2D"]
+script = ExtResource("1_enemy")
+speed = 24.0
+max_health = 8
+morale_reward = 12
+hurt_sounds = Array[AudioStream]([ExtResource("4_hurt")])
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_speedster")
+animation = &"walk"
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 3
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_hitbox")

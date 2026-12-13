@@ -2,6 +2,10 @@ extends CanvasLayer
 
 enum Mode { IDLE, BROADCASTING, TOWER_MENU }
 
+## Avisa quando o menu de torres abre/fecha. O HUD escuta isso (pelo export
+## `radio` dele) pra mostrar o contador de moral só enquanto o menu está aberto.
+signal tower_menu_toggled(is_open: bool)
+
 ## Toca quando o jogador clica no rádio PELA PRIMEIRA VEZ (antes disso o
 ## rádio só fica com a animação "broadcasting" chamando atenção).
 @export_multiline var intro_lines: String = """Recruta: [wave]Comandante! Que bom te ver de volta depois de todo aquele rolo.[/wave]
@@ -30,6 +34,12 @@ Recruta: ...silêncio no rádio."""
 @export var placement_manager: Node
 @export var wave_spawner: Node
 
+@export_group("Cards das torres")
+@export var placed_overlay_color: Color = Color(1.0, 0.4, 0.4, 0.75)  # camada vermelha: torre já colocada (mesmo vermelho da habilidade/arraste)
+@export var cooldown_overlay_color: Color = Color(0.1, 0.1, 0.1, 0.75)  # camada cinza que desce durante o cooldown
+@export var cost_font: Font  # fonte do número de custo; vazio = fonte padrão
+@export var cost_font_size: int = 8
+
 @export_group("Som")
 @export var broadcasting_sound: AudioStream
 @export var broadcasting_pitch_min: float = 0.95
@@ -47,9 +57,14 @@ var scheduled_messages: Array[RadioMessageData] = []
 var _fired_messages: Dictionary = {}
 var _intro_done: bool = false
 var _pending_scheduled_message: RadioMessageData = null  # esperando o jogador clicar pra abrir
-var _tower_icons: Dictionary = {}  # PackedScene -> Button
-var _tower_overlays: Dictionary = {}  # PackedScene -> ColorRect (camada cinza do cooldown)
-var _used_towers: Dictionary = {}  # PackedScene -> true, depois de colocada
+# Tudo abaixo é indexado por SLOT (posição no array Tower Scenes), não pela
+# cena em si — com a mesma cena duas vezes no array, usar a cena como chave
+# fazia os dois ícones colidirem na mesma entrada do dicionário.
+var _tower_icons: Dictionary = {}  # int (slot) -> Button
+var _tower_overlays: Dictionary = {}  # int (slot) -> ColorRect (camada cinza do cooldown)
+var _tower_costs: Dictionary = {}  # int (slot) -> int (custo de moral)
+var _tower_cost_labels: Dictionary = {}  # int (slot) -> Label (número do custo no card)
+var _used_towers: Dictionary = {}  # int (slot) -> true, depois de colocada
 
 
 class RadioMessageData:
@@ -82,6 +97,9 @@ func _ready() -> void:
 	if placement_manager:
 		placement_manager.tower_placed.connect(_on_any_tower_placed)
 		placement_manager.tower_removed.connect(_on_tower_removed)
+
+	Game.morale_changed.connect(_on_morale_changed)
+	_refresh_affordability()
 
 	_start_ringing()  # animação + som avisando que tem mensagem esperando
 
@@ -185,7 +203,7 @@ func _on_intro_finished() -> void:
 		print("Radio: placement_manager é null, não deu pra conectar _on_first_tower_placed")
 
 
-func _on_first_tower_placed(_scene: PackedScene) -> void:
+func _on_first_tower_placed(_scene: PackedScene, _slot_index: int) -> void:
 	print("Radio: _on_first_tower_placed disparou")
 	_start_broadcast(_parse_lines(pre_wave_lines), _on_pre_wave_finished)
 
@@ -203,11 +221,13 @@ func _on_broadcast_finished() -> void:
 func _open_tower_menu() -> void:
 	mode = Mode.TOWER_MENU
 	tower_menu.visible = true
+	tower_menu_toggled.emit(true)
 
 
 func _close_tower_menu() -> void:
 	mode = Mode.IDLE
 	tower_menu.visible = false
+	tower_menu_toggled.emit(false)
 
 
 ## Toca uma sequência de falas na DialogueBox, cuidando da animação do
@@ -317,9 +337,15 @@ func _build_tower_menu() -> void:
 	const ICON_SIZE: float = 32.0
 	const PADDING: float = 4.0
 
-	print("Radio: construindo menu com %d torre(s) em Tower Scenes" % tower_scenes.size())
 	for i in range(tower_scenes.size()):
 		var scene: PackedScene = tower_scenes[i]
+
+		# Instancia rapidinho só pra ler o custo (mesma fonte de verdade
+		# que o PlacementManager usa), e descarta — acontece uma vez só,
+		# aqui no _ready, nunca em tempo de jogo.
+		var temp := scene.instantiate()
+		_tower_costs[i] = temp.morale_cost if "morale_cost" in temp else 0
+		temp.queue_free()
 
 		var icon := Button.new()
 		icon.text = ""
@@ -327,7 +353,7 @@ func _build_tower_menu() -> void:
 		icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 		icon.size = Vector2(ICON_SIZE, ICON_SIZE)  # forçado direto, não depende do container recalcular
 		icon.position = Vector2(PADDING + i * (ICON_SIZE + PADDING), PADDING)
-		icon.button_down.connect(_on_tower_icon_pressed.bind(scene))
+		icon.button_down.connect(_on_tower_icon_pressed.bind(i))
 		tower_menu.add_child(icon)  # direto no TowerMenu, sem passar pelo Items/HBoxContainer
 
 		if i < tower_portraits.size() and tower_portraits[i] != null:
@@ -341,7 +367,7 @@ func _build_tower_menu() -> void:
 		# Camada cinza do cooldown: anchor_top vai de 0 (cobre tudo) até 1
 		# (encolhe até sumir, "descendo" pro fundo do retrato).
 		var overlay := ColorRect.new()
-		overlay.color = Color(0.1, 0.1, 0.1, 0.75)
+		overlay.color = cooldown_overlay_color
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		overlay.anchor_left = 0.0
 		overlay.anchor_right = 1.0
@@ -350,43 +376,93 @@ func _build_tower_menu() -> void:
 		overlay.visible = false
 		icon.add_child(overlay)
 
-		_tower_icons[scene] = icon
-		_tower_overlays[scene] = overlay
+		# Número do custo no canto inferior direito do card. Entra por ÚLTIMO
+		# (depois do overlay) pra ficar POR CIMA da camada cinza/vermelha.
+		var cost_label := Label.new()
+		cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cost_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cost_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		cost_label.add_theme_color_override("font_color", Color.WHITE)
+		cost_label.add_theme_color_override("font_shadow_color", Color.BLACK)  # sombra de 1px pra ler sobre qualquer retrato
+		cost_label.add_theme_constant_override("shadow_offset_x", 1)
+		cost_label.add_theme_constant_override("shadow_offset_y", 1)
+		if cost_font:
+			cost_label.add_theme_font_override("font", cost_font)
+		cost_label.add_theme_font_size_override("font_size", cost_font_size)
+		icon.add_child(cost_label)
+
+		_tower_icons[i] = icon
+		_tower_overlays[i] = overlay
+		_tower_cost_labels[i] = cost_label
 
 
-func _on_any_tower_placed(scene: PackedScene) -> void:
-	_used_towers[scene] = true
-	_cover_icon(scene)
+func _on_any_tower_placed(_scene: PackedScene, slot_index: int) -> void:
+	_used_towers[slot_index] = true
+	_cover_icon(slot_index)
 
 
-func _on_tower_removed(scene: PackedScene, cooldown: float) -> void:
-	_used_towers.erase(scene)
-	_start_icon_cooldown(scene, cooldown)
+func _on_tower_removed(_scene: PackedScene, slot_index: int, cooldown: float) -> void:
+	_used_towers.erase(slot_index)
+	_start_icon_cooldown(slot_index, cooldown)
+
+
+func _on_morale_changed(_new_morale: int) -> void:
+	_refresh_affordability()
+
+
+## Atualiza quais ícones dá pra clicar com base na moral atual — não mexe
+## nos que já estão cobertos (colocados/em cooldown), só nos disponíveis.
+func _refresh_affordability() -> void:
+	for i in _tower_icons.keys():
+		_update_cost_label(i)
+		if _used_towers.has(i):
+			continue
+		var icon: BaseButton = _tower_icons[i]
+		var cost: int = _tower_costs.get(i, 0)
+		var affordable: bool = Game.can_afford(cost)
+		icon.disabled = not affordable
+		icon.modulate = Color.WHITE if affordable else Color(0.55, 0.55, 0.55, 1.0)
+
+
+## Mostra o custo que vale AGORA: 0 enquanto a primeira torre da fase ainda
+## é grátis, o custo normal depois disso.
+func _update_cost_label(slot_index: int) -> void:
+	var label: Label = _tower_cost_labels.get(slot_index)
+	if label == null:
+		return
+	var cost: int = _tower_costs.get(slot_index, 0)
+	if Game.free_tower_available:
+		cost = 0
+	label.text = str(cost)
 
 
 ## Cobre o ícone inteiro, sem animação — usado assim que a torre é
 ## colocada (fica bloqueado até ser removida, aí sim entra em cooldown).
-func _cover_icon(scene: PackedScene) -> void:
-	if not _tower_icons.has(scene):
+func _cover_icon(slot_index: int) -> void:
+	if not _tower_icons.has(slot_index):
 		return
-	var icon: BaseButton = _tower_icons[scene]
-	var overlay: ColorRect = _tower_overlays.get(scene)
+	var icon: BaseButton = _tower_icons[slot_index]
+	var overlay: ColorRect = _tower_overlays.get(slot_index)
 
 	icon.disabled = true
+	icon.modulate = Color.WHITE
 	if overlay:
+		overlay.color = placed_overlay_color  # vermelho: essa torre já está no mapa
 		overlay.anchor_top = 0.0
 		overlay.visible = true
 
 
-func _start_icon_cooldown(scene: PackedScene, cooldown: float) -> void:
-	if not _tower_icons.has(scene):
+func _start_icon_cooldown(slot_index: int, cooldown: float) -> void:
+	if not _tower_icons.has(slot_index):
 		return
-	var icon: BaseButton = _tower_icons[scene]
-	var overlay: ColorRect = _tower_overlays.get(scene)
+	var icon: BaseButton = _tower_icons[slot_index]
+	var overlay: ColorRect = _tower_overlays.get(slot_index)
 
 	icon.disabled = true
 
 	if overlay:
+		overlay.color = cooldown_overlay_color  # volta pro cinza (estava vermelho enquanto a torre estava colocada)
 		overlay.visible = true
 		overlay.anchor_top = 0.0
 		var tween := create_tween()
@@ -394,10 +470,10 @@ func _start_icon_cooldown(scene: PackedScene, cooldown: float) -> void:
 		await tween.finished
 		overlay.visible = false
 
-	icon.disabled = false
+	_refresh_affordability()  # volta a checar se dá pra pagar agora, em vez de habilitar sempre
 
 
-func _on_tower_icon_pressed(scene: PackedScene) -> void:
+func _on_tower_icon_pressed(slot_index: int) -> void:
 	if placement_manager and placement_manager.has_method("set_active_tower"):
-		placement_manager.set_active_tower(scene)
+		placement_manager.set_active_tower(tower_scenes[slot_index], slot_index)
 	_close_tower_menu()
