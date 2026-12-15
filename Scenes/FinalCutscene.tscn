@@ -7,6 +7,7 @@
 
 [node name="FinalCutscene" type="Node2D"]
 script = ExtResource("1_final")
+force_ending = 2
 
 [node name="DialogueBox" parent="." instance=ExtResource("2_dlg")]
 anchor_top = 0.0
