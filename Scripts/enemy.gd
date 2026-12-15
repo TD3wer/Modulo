@@ -6,6 +6,8 @@ extends Node2D
 @export var max_health: int = 30
 ## Quanta moral o jogador ganha quando esse inimigo é DERROTADO (não ao chegar no fim).
 @export var morale_reward: int = 2
+## Boss: se chegar ao fim, pesa mais no final do jogo (ver Game.register_leak).
+@export var is_boss: bool = false
 
 ## Sons de dano: um é sorteado a cada hit que NÃO mata. Vazio = sem som.
 @export var hurt_sounds: Array[AudioStream] = []
@@ -114,5 +116,6 @@ func _reach_end() -> void:
 	is_dead = true
 	if is_instance_valid(path_follow):
 		path_follow.queue_free()
+	Game.register_leak(is_boss)
 	Game.take_life(1)
 	Game.shake_screen()

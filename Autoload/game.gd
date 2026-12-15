@@ -19,6 +19,12 @@ signal morale_changed(new_morale: int)
 ## Tremida de tela no game over (maior que a de um inimigo que vaza). A volta ao menu espera ela acabar.
 @export var game_over_shake_duration: float = 0.6
 @export var game_over_shake_strength: float = 6.0
+## Pra onde a fase vai quando termina de verdade (arraste FinalCutscene.tscn aqui, no Game.tscn).
+@export var final_cutscene_scene: PackedScene
+## Segundos entre o fim da fase (último inimigo) e a troca pra cena final.
+## Deixe um pouco MAIOR que a duração de CLOSE_STEPS no eye_blink.gd (~3,35 s),
+## pra a tela já estar preta quando a cena trocar.
+@export var stage_end_delay: float = 3.6
 
 const MAX_LIFE: int = 5
 const STAGE_DURATION: float = 180.0  # 3 minutos
@@ -36,6 +42,10 @@ var free_tower_available: bool = true
 var _timer_running: bool = false
 var _waiting_for_clear: bool = false  # timer zerou; esperando o último inimigo morrer/vazar
 var _game_over_handled: bool = false  # evita tratar o game over mais de uma vez
+
+## Contadores pro final do jogo (valem pela campanha toda; só o reset() zera).
+var leaks: int = 0       # inimigos comuns que chegaram ao fim
+var boss_leaks: int = 0  # bosses que chegaram ao fim
 var _cursor_normal_scaled: Texture2D
 var _cursor_grab_scaled: Texture2D
 
@@ -45,6 +55,7 @@ func _ready() -> void:
 	_cursor_grab_scaled = _scaled_cursor(cursor_grab)
 	Input.set_custom_mouse_cursor(_cursor_normal_scaled)
 	game_over.connect(_on_game_over)
+	stage_finished.connect(_on_stage_finished)
 
 
 func _process(delta: float) -> void:
@@ -75,7 +86,6 @@ func _check_stage_clear() -> void:
 			return
 
 	_waiting_for_clear = false
-	print("[Game] stage_finished")  # TEMP (teste da fatia 2): apagar quando a fase tiver destino real
 	stage_finished.emit()
 
 
@@ -95,6 +105,25 @@ func _on_game_over() -> void:
 
 	reset()
 	get_tree().change_scene_to_packed(main_menu_scene)
+
+
+## Chamado por um inimigo que chegou ao fim do caminho (antes de take_life).
+func register_leak(is_boss: bool) -> void:
+	if is_boss:
+		boss_leaks += 1
+	else:
+		leaks += 1
+
+
+## A fase terminou de verdade (timer zerou e não sobrou inimigo vivo): vai pra cena final.
+func _on_stage_finished() -> void:
+	await get_tree().create_timer(stage_end_delay).timeout
+
+	if final_cutscene_scene == null:
+		push_warning("Game: 'Final Cutscene Scene' não configurado no Inspector (Game.tscn).")
+		return
+
+	get_tree().change_scene_to_packed(final_cutscene_scene)
 
 
 func _input(event: InputEvent) -> void:
@@ -145,6 +174,8 @@ func reset() -> void:
 	time_remaining = STAGE_DURATION
 	_timer_running = false
 	_game_over_handled = false
+	leaks = 0
+	boss_leaks = 0
 	begin_stage()
 	game_reset.emit()
 

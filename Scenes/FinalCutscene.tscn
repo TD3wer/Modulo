@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://bhrq1jtv84t5s"]
+
+[ext_resource type="Script" uid="uid://crht37e8ip0x7" path="res://Scripts/final_cutscene.gd" id="1_final"]
+[ext_resource type="PackedScene" uid="uid://kticli83u6xj" path="res://Scenes/dialogue_box.tscn" id="2_dlg"]
+[ext_resource type="Texture2D" uid="uid://bfhkcwr1r4rwk" path="res://Assets/UI/UI.png" id="3_8ik41"]
+[ext_resource type="Texture2D" uid="uid://bfc6y3anbio6x" path="res://Assets/UI/Simbol.png" id="4_7myi6"]
+
+[node name="FinalCutscene" type="Node2D"]
+script = ExtResource("1_final")
+
+[node name="DialogueBox" parent="." instance=ExtResource("2_dlg")]
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 2.0
+offset_top = 140.0
+offset_right = 318.0
+offset_bottom = 179.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(161, 71)
+scale = Vector2(5.916666, 5.0833335)
+texture = ExtResource("3_8ik41")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Sprite2D"]
+position = Vector2(-0.33802795, -1.9672127)
+scale = Vector2(0.99999994, 1)
+texture = ExtResource("4_7myi6")

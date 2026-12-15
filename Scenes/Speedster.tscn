@@ -59,9 +59,10 @@ radius = 3.0
 
 [node name="Speedster" type="Node2D"]
 script = ExtResource("1_enemy")
-speed = 24.0
-max_health = 8
+speed = 4.0
+max_health = 15
 morale_reward = 12
+is_boss = true
 hurt_sounds = Array[AudioStream]([ExtResource("4_hurt")])
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
